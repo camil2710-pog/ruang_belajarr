@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ruang Belajar</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#FFF4D6">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#FFF4D6;--ink:#161616;--card:#fff;--a:#FF6B9D;--b:#4D7CFF;--c:#C8F25C;--ln:3px solid #161616;--r:10px;--sh:5px 5px 0 #161616;--head:'Bricolage Grotesque',sans-serif;--body:'DM Sans',sans-serif}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.45 var(--body)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-vble{outline:3px solid var(--b);outline-offset:3px}
+.wrap{max-width:960px;margin:0 auto;padding:18px 16px 90px}
+h1,h2,h3{font-family:var(--head);font-weight:800;margin:0;line-height:1.05;letter-spacing:-.02em}
+h1{font-size:clamp(40px,9vw,72px)}
+h1 span{display:inline-block;background:var(--c);border:var(--ln);padding:0 10px;transform:rotate(-1.5deg);box-shadow:var(--sh)}
+h2{font-size:clamp(24px,4vw,32px);margin:26px 0 12px}
+h3{font-size:21px}
+.sub{margin:8px 0 18px;font-size:17px}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;gap:8px;overflow-x:auto;padding:10px 0;background:var(--bg)}
+nav a{flex:none;text-decoration:none;color:var(--ink);background:var(--card);border:var(--ln);border-radius:var(--r);padding:8px 14px;font-weight:700;box-shadow:3px 3px 0 var(--ink)}
+nav a[aria-current=page]{background:var(--ink);color:var(--card);box-shadow:none;transform:translate(3px,3px)}
+.card{background:var(--card);border:var(--ln);border-radius:var(--r);box-shadow:var(--sh);padding:14px 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px}
+.list{display:grid;gap:12px;list-style:none;margin:0;padding:0}
+.row{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+.row b{display:block;font-size:17px}
+.row small{opacity:.75}
+.t{font:800 22px var(--head);min-width:62px}
+.chip{display:inline-block;margin:6px 6px 0 0;padding:2px 10px;border:var(--ln);border-radius:999px;font-size:13px;font-weight:700;background:var(--b);color:#fff}
+.chip.hot{background:var(--a);color:var(--ink)}
+.chip.ok{background:var(--c);color:var(--ink)}
+.chip.mute{background:#eee;color:var(--ink)}
+.btn{background:var(--ink);color:#fff;border:var(--ln);border-radius:var(--r);padding:8px 14px;font-weight:700}
+.btn:active{transform:translate(2px,2px)}
+.btn.pink{background:var(--a);color:var(--ink)}
+.x{border:var(--ln);background:#fff;border-radius:8px;width:32px;height:32px;font-weight:800;flex:none}
+.x:hover{background:var(--a)}
+form.add{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:16px;background:var(--c)}
+input,select{border:var(--ln);border-radius:8px;padding:8px 10px;background:#fff;min-width:0;width:100%}
+label.l{font-size:13px;font-weight:700;display:grid;gap:3px}
+.banner{background:var(--a);display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.banner p{margin:0;font-weight:700}
+.bar{height:14px;border:var(--ln);border-radius:999px;background:var(--bg);overflow:hidden;margin:10px 0 6px}
+.bar i{display:block;height:100%;background:var(--b)}
+.docs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.docs span{display:flex;align-items:center;gap:5px;border:var(--ln);border-radius:999px;padding:2px 6px 2px 10px;background:var(--bg);font-size:14px}
+.docs input[type=checkbox]{width:18px;height:18px;accent-color:var(--ink);padding:0}
+.docs .x{width:22px;height:22px;font-size:12px;border-width:2px;border-radius:50%}
+.mini{display:flex;gap:6px}
+.mini input{padding:5px 8px}
+.empty{padding:16px;border:3px dashed var(--ink);border-radius:var(--r);background:#ffffff80;font-weight:500}
+.day{margin-top:18px}
+a.src{color:var(--b);font-weight:700}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9;max-width:460px;margin:0 auto;background:var(--c);display:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 id="hd"></h1>
+  <div style="margin:6px 0 4px"><span id="sync" class="chip mute">Tersimpan di browser ini saja</span></div>
+  <div id="auth"></div>
+  <nav id="nav" aria-label="Menu utama">
+    <a href="#hari-ini">Hari ini</a><a href="#jadwal">Jadwal</a><a href="#deadline">Deadline</a><a href="#peluang">Peluang 2027</a><a href="#cocok">Cocokkan</a>
+  </nav>
+  <main id="main"></main>
+</div>
+<div id="toast" class="card" role="status"></div>
+
+<script>
+var HARI=["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"],KEY="ruang-belajar-v3",S,tmr,CAT=null,sb=null,UID=null,saveT;
+var SUPA_URL="https://woyatclvkwvdtfaxurew.supabase.co",SUPA_KEY="eyJhbGciOiJIUzI1NinR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSnJlZiI6IndveWF0Y2x2a3d2ZHRmYXh1cmV3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1ODM5NzcsImV4cCI6MjExMjE1OTk3N30.yTs5SGg0JDq9p-pEmdsV24WhC-L7HJo4exhUe6FAGzY",VAPID_PUBLIC="BEBW7kO28PR25R7xo4ErYR9ErW4kACjwHzDnKM738Dt8BmlVrF4EzoLYrdo6V689PBJzzwH8jsdDouWoj8UAW9U",PUSHON=false;
+var CAT0=[
+ {id:"djarum",sem:[4,4],ipk:3,nama:"Djarum Beasiswa Plus",link:"https://djarumbeasiswaplus.org",buka:"",tutup:"",note:"Beasiswa prestasi, SKTM tidak diminta. Syarat siklus 2026: S1/D4 semester 4, IPK min 3,00, aktif organisasi, kuliah di kampus mitra. Siklus 2026 dibuka 8 Apr sampai 10 Jun. Jadwal 2027 belum diumumkan.",docs:["KTM","Transkrip nilai","Resume dan bukti organisasi","Surat keterangan tidak menerima beasiswa lain"]},
+ {id:"bi",sem:[4,6],ipk:3.5,prodi:["sistem informasi","informatika","teknologi informasi","ilmu komputer"],nama:"Beasiswa Bank Indonesia",link:"",buka:"",tutup:"",note:"Daftar lewat portal kampus masing-masing, tidak ada satu link nasional. Tanya Kemahasiswaan kampus lu. SKTM opsional, Sistem Informasi termasuk prodi prioritas. Syarat 2026 yang gw temukan: semester IV sampai VI, IPK min 3,5, bisa beda per kampus.",docs:["KTM","Transkrip nilai","Resume pribadi","Motivation letter","Dokumen prestasi"]},
+ {id:"kse",nama:"Karya Salemba Empat (KSE)",link:"https://www.beasiswa.or.id",buka:"",tutup:"",note:"Daftar online di beasiswa.or.id, jadwalnya mengikuti kampus mitra (siklus 2026 sekitar Feb sampai Mar). Cek apakah kampus lu mitra dan apakah SKTM diminta, karena gw belum bisa memastikan.",docs:["KTM","Transkrip nilai"]},
+ {id:"tanoto",nama:"Tanoto TELADAN",link:"https://rri.co.id/iptek/2554178/simak-syarat-beasiswa-teladan-2027-tanoto-foundation-bagi-mahasiswa",buka:"2026-07-01",tutup:"2026-09-07",note:"Cohort 2027 sudah tutup 7 Sep 2026, khusus S1 di 10 kampus mitra. Pantau cohort berikutnya. Link ini artikel berita, bukan situs resmi.",docs:["KTM","Transkrip nilai"]}
+];
+function fromCat(c){return{id:uid(),cid:c.id,nama:c.nama,jenis:"beasiswa",buka:c.buka||"",tutup:c.tutup||"",link:c.link||"",note:c.note||"",docs:mk(c.docs)}}
+function catItems(){return(CAT||{items:CAT0}).items}
+var DOKS={beasiswa:["KTP","Transkrip nilai","Surat rekomendasi","Esai motivasi","Sertifikat bahasa"],organisasi:["CV","Surat motivasi","Pas foto"]};
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function $(s){return document.querySelector(s)}
+function mk(a){return a.map(function(n){return{n:n,ok:0}})}
+function seed(){return{sent:{},kelas:[
+ {id:uid(),hari:1,jam:"08:00",nama:"Basis Data",ruang:"Ruang 3.2"},
+ {id:uid(),hari:1,jam:"10:30",nama:"Anals dan Perancangan SI",ruang:"Lab 2"},
+ {id:uid(),hari:1,jam:"13:00",nama:"Etika Profesi",ruang:"Zoom"}],
+ dl:[{id:uid(),nama:"Laporan ERD Basis Data",tgl:"2026-12-08",jam:"23:59",done:false},{id:uid(),nama:"Esai Etika Profesi",tgl:"2026-12-10",jam:"23:59",done:false}],
+ op:CAT0.map(fromCat).concat([{id:uid(),nama:"Open recruitment himpunan",jenis:"organisasi",buka:"",tutup:"",link:"",note:"",docs:mk(DOKS.organisasi)}])}}
+function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}if(!S)S=seed()}
+function save(){S.rev=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}clearTimeout(saveT);saveT=setTimeout(pushDb,800)}
+function local(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function setSync(t){var e=$("#sync");if(e)e.textContent=t}
+function cfg(){return SUPA_URL.indexOf("http")==0&&SUPA_KEY.length>20}
+function pushDb(){if(!sb||!UID)return;sb.from("app_state").upsert({user_id:UID,state:S,updated_at:new Date().toISOString()}).then(function(r){setSync(r.error?"Gagal sinkron, data aman di browser ini":"Tersinkron di akun lu")})}
+function pullDb(){if(!sb||!UID)return;sb.from("app_state").select("state").eq("user_id",UID).maybeSingle().then(function(r){if(r.error){setSync("Gagal ambil data dari akun");return}
+ if(r.data&&r.data.state){var d=r.data.state;if((d.rev||0)>(S.rev||0)){S=d;local();mergeCat();render()}else if((d.rev||0)<(S.rev||0))pushDb();setSync("Tersinkron di akun lu")}else pushDb()})}
+function b64(t){var p="=".repeat((4-t.length%4)%4),r=atob((t+p).replace(/-/g,"+").replace(/_/g,"/")),o=new Uint8Array(r.length);for(var i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o}
+function subscribePush(){if(!sb||!UID||VAPID_PUBLIC.indexOf("")==0||!("serviceWorker" in navigator)||!("PushManager" in window))return;
+ navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription().then(function(x){return x||reg.pushManager.subscribe({userVbleOnly:true,applicationServerKey:b64(VAPID_PUBLIC)})})}).then(function(sub){
+  return sb.from("push_subs").upsert({endpoint:sub.endpoint,user_id:UID,sub:sub.toJSON(),tz:new Date().getTimezoneOffset(),updated_at:new Date().toISOString()})}).then(function(r){PUSHON=!r.error;if(r.error)toast("Gagal daftarin notifikasi: "+r.error.message);render()}).catch(function(e){toast("Notifikasi di perangkat ini gagal: "+((e&&e.message)||e))})}
+function loadCat(){sb.from("catalog").select("id,kind,data,updated_at").then(function(r){if(r.error||!r.data||!r.data.length)return;
+ var it=r.data.filter(function(x){return x.kind=="beasiswa"}),ka=r.data.filter(function(x){return x.kind=="kampus"});
+ if(it.length){var mx=r.data.reduce(function(a,x){return x.updated_at>a?x.updated_at:a},"");CAT={updated:new Date(mx).toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"}),items:it.map(function(x){return x.data})};mergeCat()}
+ if(ka.length)CAMPUS=ka.map(function(x){return x.data});render()})}
+function authUi(){var e=$("#auth");if(!e)return;if(!sb){e.innerHTML="";return}
+ e.innerHTML=UID?'<button class="btn" data-act="logout">Keluar</button>':'<form class="card add" data-form="login" style="margin:8px 0"><label class="l">Masuk biar data nyambung di HP dan laptop<input name="email" type="email" required placeholder="email@kampus.ac.id"></label><button class="btn" style="align-self:end">Kirim link masuk</button></form>'}
+function initDb(){if(!cfg()||!window.supabase){setSync("Tersimpan di browser ini saja");return}
+ sb=window.supabase.createClient(SUPA_URL,SUPA_KEY);loadCat();authUi();
+ sb.auth.onAuthStateChange(function(ev,ses){UID=ses&&ses.user?ses.user.id:null;authUi();if(UID){pullDb();if("Notification" in window&&Notification.permission=="granted")subscribePush()}else setSync("Belum masuk, data hanya di browser ini")})}
+function mergeCat(){var ch=false;catItems().forEach(function(c){S.op.forEach(function(o){if(o.cid!=c.id)return;["buka","tutup","link","note"].forEach(function(k){if((c[k]||"")!=(o[k]||"")){o[k]=c[k]||"";ch=true}});c.docs.forEach(function(n){if(!o.docs.some(function(d){return d.n==n})){o.docs.push({n:n,ok:0});ch=true}})})});if(ch)local()}
+function ymd(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function tgl(s){var d=new Date(s+"T00:00");return d.toLocaleDateString("id-ID",{weekday:"short",day:"numeric",month:"short"})}
+function sisa(d){var h=(new Date(d.tgl+"T"+(d.jam||"23:59"))-new Date())/36e5;
+ if(h<0)return{t:"Lewat "+Math.ceil(-h/24)+" hari",c:"hot"};
+ if(h<24)return{t:"Kurang dari 24 jam",c:"hot"};
+ if(h<72)return{t:Math.ceil(h/24)+" hari lagi",c:"hot"};
+ return{t:Math.ceil(h/24)+" hari lagi",c:""}}
+function status(o){var n=ymd(new Date());
+ if(!o.buka&&!o.tutup)return{t:"Belum diumumkan",c:"mute"};
+ if(o.buka&&n<o.buka)return{t:"Belum buka, "+tgl(o.buka),c:"mute"};
+ if(o.tutup&&n>o.tutup)return{t:"Sudah tutup",c:"mute"};
+ return{t:"Sedang buka"+(o.tutup?", tutup "+tgl(o.tutup):""),c:"ok"}}
+
+/* ---------- tampilan ---------- */
+function vHari(){var now=new Date(),k=now.getDay(),ds=ymd(now);
+ var kl=S.kelas.filter(function(c){return c.hari==k}).sort(function(a,b){return a.jam<b.jam?-1:1});
+ var dls=S.dl.filter(function(d){return !d.done&&(new Date(d.tgl+"T"+(d.jam||"23:59"))-now)/864e5<=3}).sort(function(a,b){return(a.tgl+a.jam)<(b.tgl+b.jam)?-1:1});
+ var ops=S.op.filter(function(o){return o.tutup&&o.tutup>=ds&&(new Date(o.tutup+"T23:59")-now)/864e5<=14});
+ var nb=notifState();
+ return '<p class="sub">'+(kl.length?kl.length+" kelas hari ini":"Nggak ada kelas hari ini")+(dls.length?", "+dls.length+" deadline dekat":"")+'.</p>'
+ +'<div class="card banner"><p>'+nb.msg+'</p>'+(nb.btn?'<button class="btn" data-act="notif">'+nb.btn+'</button>':'')+'</div>'
+ +'<div class="grid"><section><h2>Kelas hari ini</h2>'+(kl.length?'<ul class="list">'+kl.map(function(c){return '<li class="card row"><span class="t">'+esc(c.jam)+'</span><div style="flex:1"><b>'+esc(c.nama)+'</b><small>'+esc(c.ruang)+'</small></div></li>'}).join("")+'</ul>':'<div class="empty">Kosong. Tambah jadwal di menu Jadwal.</div>')+'</section>'
+ +'<section><h2>Deadline 3 hari ke depan</h2>'+(dls.length?'<ul class="list">'+dls.map(function(d){var s=sisa(d);return '<li class="card"><b>'+esc(d.nama)+'</b><small>'+tgl(d.tgl)+', '+esc(d.jam)+'</small><br><span class="chip '+s.c+'">'+s.t+'</span></li>'}).join("")+'</ul>':'<div class="empty">Aman, belum ada deadline dalam 3 hari.</div>')+'</section></div>'
+ +(ops.length?'<h2>Pendaftaran yang mau tutup</h2><ul class="list">'+ops.map(function(o){return '<li class="card"><b>'+esc(o.nama)+'</b><small>Tutup '+tgl(o.tutup)+', berkas '+oks(o)+'/'+o.docs.length+' siap</small></li>'}).join("")+'</ul>':'')}
+function oks(o){return o.docs.filter(function(d){return d.ok}).length}
+
+function vJadwal(){var out='<form class="card add" data-form="kelas"><label class="l">Hari<select name="hari">'+[1,2,3,4,5,6,0].map(function(i){return '<option value="'+i+'">'+HARI[i]+'</option>'}).join("")+'</select></label><label class="l">Jam<input name="jam" type="time" required value="08:00"></label><label class="l">Mata kuliah<input name="nama" required placeholder="Basis Data"></label><label class="l">Ruang<input name="ruang" placeholder="Ruang 3.2"></label><button class="btn" style="align-self:end">Tambah kelas</button></form>';
+ var any=false;
+ [1,2,3,4,5,6,0].forEach(function(h){var kl=S.kelas.filter(function(c){return c.hari==h}).sort(function(a,b){return a.jam<b.jam?-1:1});if(!kl.length)return;any=true;
+  out+='<section class="day"><h3>'+HARI[h]+(h==new Date().getDay()?' <span class="chip ok">Hari ini</span>':'')+'</h3><ul class="list" style="margin-top:10px">'+kl.map(function(c){return '<li class="card row"><span class="t">'+esc(c.jam)+'</span><div style="flex:1"><b>'+esc(c.nama)+'</b><small>'+esc(c.ruang)+'</small></div><button class="x" data-act="del-kelas" data-id="'+c.id+'" aria-label="Hapus '+esc(c.nama)+'">X</button></li>'}).join("")+'</ul></section>'});
+ return out+(any?'':'<div class="empty">Belum ada kelas.  form di atas, jadwalnya langsung muncul di sini dan di Hari ini.</div>')}
+
+function vDeadline(){var l=S.dl.slice().sort(function(a,b){return a.done-b.done||((a.tgl+a.jam)<(b.tgl+b.jam)?-1:1)});
+ return '<form class="card add" data-form="dl"><label class="l">Tugas<input name="nama" required placeholder="Laporan praktikum"></label><label class="l">Tanggal<input name="tgl" type="date" required></label><label class="l">Jam<input name="jam" type="time" value="23:59"></label><button class="btn" style="align-self:end">Simpan deadline</button></form>'
+ +(l.length?'<ul class="list">'+l.map(function(d){var s=sisa(d);return '<li class="card row" style="'+(d.done?'opacity:.55':'')+'"><input type="checkbox" style="width:24px;height:24px;margin-top:2px;accent-color:#161616;flex:none" data-act="done" data-id="'+d.id+'" '+(d.done?'checked':'')+' aria-label="Selesai: '+esc(d.nama)+'"><div style="flex:1"><b style="'+(d.done?'text-decoration:line-through':'')+'">'+esc(d.nama)+'</b><small>'+tgl(d.tgl)+', '+esc(d.jam)+'</small><br>'+(d.done?'<span class="chip ok">Selesai</span>':'<span class="chip '+s.c+'">'+s.t+'</span>')+'</div><button class="x" data-act="del-dl" data-id="'+d.id+'" aria-label="Hapus">X</button></li>'}).join("")+'</ul>':'<div class="empty">Belum ada tugas. Tambah di atas, nanti muncul pengingat 24 jam sebelumnya.</div>')}
+
+function vPeluang(){return '<p class="sub">Pantau beasiswa dan organisasi, lalu centang berkas yang sudah siap. Status buka atau tutup dihitung dari tanggal yang lu . Kosongin tanggal kalau belum diumumkan, cek lagi di sumber resminya.</p>'
+ +'<form class="card add" data-form="op"><label class="l">Nama<input name="nama" required placeholder="Beasiswa / organisasi"></label><label class="l">Jenis<select name="jenis"><option value="beasiswa">Beasiswa</option><option value="organisasi">Organisasi</option></select></label><label class="l">Buka<input name="buka" type="date"></label><label class="l">Tutup<input name="tutup" type="date"></label><label class="l">Link resmi<input name="link" type="url" placeholder="https://"></label><button class="btn" style="align-self:end">Tambah peluang</button></form>'
+ +'<div class="grid">'+S.op.map(function(o){var st=status(o),c=oks(o),p=o.docs.length?c/o.docs.length*100:0;
+  return '<article class="card"><div class="row"><h3>'+esc(o.nama)+'</h3><button class="x" data-act="del-op" data-id="'+o.id+'" aria-label="Hapus '+esc(o.nama)+'">X</button></div>'
+  +'<span class="chip">'+(o.jenis=="beasiswa"?"Beasiswa":"Organisasi")+'</span><span class="chip '+st.c+'">'+st.t+'</span>'
+  +(/^https?:\/\//.test(o.link)?'<div style="margin-top:8px"><a class="src" href="'+esc(o.link)+'" target="_blank" rel="noopener">Buka sumber resmi</a></div>':'')
+  +(o.note?'<p style="margin:8px 0 0;font-size:14px">'+esc(o.note)+'</p>':'')+'<div class="bar"><i style="width:'+p+'%"></i></div><b>'+c+' dari '+o.docs.length+' berkas siap</b>'
+  +'<div class="docs">'+o.docs.map(function(d,j){return '<span><input type="checkbox" data-act="doc" data-id="'+o.id+'" data-j="'+j+'" '+(d.ok?'checked':'')+' aria-label="'+esc(d.n)+'"> '+esc(d.n)+' <button class="x" data-act="del-doc" data-id="'+o.id+'" data-j="'+j+'" aria-label="Hapus '+esc(d.n)+'">X</button></span>'}).join("")+'</div>'
+  +'<form class="mini" data-form="doc" data-id="'+o.id+'"><input name="n" required placeholder="Tambah berkas"><button class="btn">Tambah</button></form></article>'}).join("")+'</div>'
+  +(S.op.length?'':'<div class="empty">Belum ada peluang. Tambah satu di atas.</div>')+vCat()}
+function vCat(){var C=CAT||{updated:"7 Des 2026"};
+ return '<h2>Katalog beasiswa tanpa wajib SKTM</h2><p class="sub">Diperbarui '+esc(C.updated)+'. Cek lagi di sumber resmi sebelum daftar.</p><div class="grid">'+catItems().map(function(c){var has=S.op.some(function(o){return o.cid==c.id});
+  return '<article class="card"><h3>'+esc(c.nama)+'</h3><p style="font-size:14px">'+esc(c.note)+'</p>'+(/^https?:\/\//.test(c.link)?'<a class="src" href="'+esc(c.link)+'" target="_blank" rel="noopener">Buka halaman daftar</a><br><br>':'')+(has?'<span class="chip ok">Sudah di daftar lu</span>':'<button class="btn" data-act="addcat" data-id="'+esc(c.id)+'">Tambah ke daftar</button>')+'</article>'}).join("")+'</div>'}
+
+
+/* ---------- cocokkan beasiswa ---------- */
+var ASK="";
+var CAMPUS=[{k:["itpln","it pln","institut teknologi pln"],nama:"Institut Teknologi PLN (ITPLN)",items:[
+ {nama:"Beasiswa KTI Gemilang (PLN EPI)",untuk:"aktif",note:"Beasiswa penuh untuk 10 mahasiswa berprestasi asal Kawasan Timur Indonesia di ITPLN, diberitakan Okt 2026. Syarat dan jadwal belum gw temukan, tanya Kemahasiswaan ITPLN.",link:"https://rm.id/baca-berita/ekonomi-bisnis/330615/pln-epi-beri-beasiswa-penuh-kepada-10-mahasiswa-dari-indonesia-timur"},
+ {nama:"Beasiswa APERTI BUMN",untuk:"baru",note:"Tahun 2026 diberikan ke 312 mahasiswa di enam kampus anggota, ITPLN dapat alokasi terbanyak. Jalurnya untuk calon mahasiswa baru.",link:"https://rri.co.id/surabaya/iptek/2546108/aperti-bumn-anugerahkan-beasiswa-kepada-312-mahasiswa-terpilih"},
+ {nama:"Ikatan Kerja PLN Group",untuk:"baru",note:"Jalur masuk dengan kontrak kerja ke PLN (150 kursi, PMB 2026/2027). Ini bukan beasiswa biasa, baca  kontraknya dulu.",link:"https://www.jpnn.com/news/itpln-buka-150-kursi-ikatan-kerja-buruan-daftar"}]}];
+function norm(t){return String(t||"").toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim()}
+function findCampus(t){var n=norm(t);for(var i=0;i<CAMPUS.length;i++)if(CAMPUS[i].k.some(function(k){return n.indexOf(k)>-1}))return CAMPUS[i];return null}
+function cocok(c,P){var why=[],lv="ok",ds=ymd(new Date());
+ if(c.tutup&&c.tutup<ds)return{lv:"tutup",why:["Siklus yang gw temukan sudah tutup. Pantau jadwal berikutnya."]};
+ if(c.sem&&P.sem){if(P.sem<c.sem[0]){lv="near";why.push("Semester lu "+P.sem+", syaratnya mulai semester "+c.sem[0])}else if(P.sem>c.sem[1]){lv="no";why.push("Semester lu lewat batas (maks semester "+c.sem[1]+")")}else why.push("Semester lu masuk syarat")}
+ if(c.ipk&&P.ipk){if(P.ipk<c.ipk){if(lv!="no")lv="near";why.push("IPK lu "+P.ipk+", syarat minimal "+c.ipk)}else why.push("IPK lu memenuhi")}
+ if(c.prodi&&P.prodi&&c.prodi.some(function(x){return norm(P.prodi).indexOf(x)>-1}))why.push("Prodi lu termasuk prioritas");
+ if(lv=="ok"&&(!c.sem||!P.sem)&&(!c.ipk||!P.ipk))lv="cek";
+ why.push("Tetap cek apakah kampus lu mitra program ini");
+ return{lv:lv,why:why}}
+var LL={ok:"Syarat umum cocok",near:"Hampir cocok",no:"Belum cocok",cek:"Data belum cukup",tutup:"Lagi tutup"},LC={ok:"ok",near:"",no:"hot",cek:"mute",tutup:"mute"},RK={ok:0,near:1,cek:2,tutup:3,no:4};
+function lnk(u,t){return /^https?:\/\//.test(u)?'<a class="src" href="'+esc(u)+'" target="_blank" rel="noopener">'+t+'</a><br><br>':''}
+function vCocok(){var P=S.profil||{};
+ var f='<form class="card add" data-form="cocok"><label class="l">Kampus<input name="kampus" required placeholder="ITPLN" value="'+esc(P.kampus||"")+'"></label><label class="l">Prodi<input name="prodi" placeholder="Sistem Informasi" value="'+esc(P.prodi||"")+'"></label><label class="l">Status<select name="status"><option value="aktif"'+(P.status!="baru"?' selected':'')+'>Mahasiswa aktif</option><option value="baru"'+(P.status=="baru"?' selected':'')+'>Calon mahasiswa baru</option></select></label><label class="l">Semester<input name="sem" type="number" min="0" max="14" value="'+(P.sem||"")+'"></label><label class="l">IPK terakhir<input name="ipk" type="number" step="0.01" min="0" max="4" value="'+(P.ipk||"")+'"></label><button class="btn" style="align-self:end">Scan beasiswa</button></form>';
+ if(!P.kampus)return '<p class="sub"> data lu, nanti dicocokkan ke katalog nasional dan beasiswa khusus kampus lu.</p>'+f;
+ var rs=catItems().map(function(c){return{c:c,r:cocok(c,P)}}).sort(function(a,b){return RK[a.r.lv]-RK[b.r.lv]});
+ var out=f+'<h2>Beasiswa nasional buat '+esc(P.kampus)+'</h2><div class="grid">'+rs.map(function(x){var c=x.c,has=S.op.some(function(o){return o.cid==c.id});
+  return '<article class="card"><h3>'+esc(c.nama)+'</h3><span class="chip '+LC[x.r.lv]+'">'+LL[x.r.lv]+'</span><ul class="list" style="margin:10px 0;gap:4px;font-size:14px">'+x.r.why.map(function(w){return '<li>'+esc(w)+'</li>'}).join("")+'</ul>'+lnk(c.link,"Buka halaman daftar")+(has?'<span class="chip ok">Sudah di daftar lu</span>':'<button class="btn" data-act="addcat" data-id="'+esc(c.id)+'">Tambah ke daftar</button>')+'</article>'}).join("")+'</div>';
+ var C=findCampus(P.kampus);
+ out+='<h2>Khusus kampus lu</h2>'+(C?'<div class="grid">'+C.items.map(function(c){var cocokSt=c.untuk==P.status;return '<article class="card"><h3>'+esc(c.nama)+'</h3><span class="chip '+(cocokSt?'ok':'mute')+'">'+(c.untuk=="baru"?"Untuk calon mahasiswa baru":"Untuk mahasiswa aktif")+'</span><p style="font-size:14px">'+esc(c.note)+'</p>'+lnk(c.link,"Baca sumbernya")+'</article>'}).join("")+'</div>':'<div class="empty">Belum ada data khusus untuk "'+esc(P.kampus)+'" di katalog. Cek halaman kemahasiswaan kampus lu.</div>');
+ return out}
+
+/* ---------- notifikasi ---------- */
+function notifState(){if(!("Notification" in window))return{msg:"Browser ini belum mendukung notifikasi. Pengingat tetap muncul di halaman ini.",btn:""};
+ var p=Notification.permission;
+ if(p=="granted"){if(PUSHON)return{msg:"Pengingat aktif dan tetap jalan walau web ditutup. Kelas 30 menit sebelum, deadline 24 jam sebelum, pendaftaran 7 hari dan 1 hari sebelum tutup.",btn:""};
+  return{msg:"Notifikasi diizinkan, tapi baru muncul saat web terbuka."+(sb&&!UID?" Masuk dengan email dulu biar jalan juga saat web ditutup.":""),btn:sb&&UID?"Aktifkan saat web ditutup":""}}
+ if(p=="denied")return{msg:"Notifikasi diblokir. Buka pengaturan situs di browser buat mengizinkan lagi.",btn:""};
+ return{msg:"Nyalain pengingat biar kelas dan deadline muncul sebagai notifikasi.",btn:"Aktifkan pengingat"}}
+function toast(t){var e=$("#toast");e.innerHTML="<b>"+esc(t)+"</b>";e.style.display="block";clearTimeout(tmr);tmr=setTimeout(function(){e.style.display="none"},6000)}
+function ping(key,title,body){if(S.sent[key])return;S.sent[key]=1;local();toast(title+(body?" - "+body:""));
+ try{if(!PUSHON&&"Notification" in window&&Notification.permission=="granted"){if(navigator.serviceWorker&&navigator.serviceWorker.ready)navigator.serviceWorker.ready.then(function(r){r.showNotification(title,{body:body||"",icon:"icon-192.png"})});else new Notification(title,{body:body||""})}}catch(e){}}
+function tick(){var n=new Date(),m=n.getHours()*60+n.getMinutes(),ds=ymd(n);
+ S.kelas.forEach(function(c){if(c.hari!=n.getDay())return;var p=c.jam.split(":"),d=p[0]*60+ +p[1]-m;if(d>0&&d<=30)ping("k"+c.id+ds,"Kelas "+c.nama+" mulai "+c.jam,c.ruang)});
+ S.dl.forEach(function(d){if(d.done)return;var h=(new Date(d.tgl+"T"+(d.jam||"23:59"))-n)/36e5;if(h>0&&h<=24)ping("d"+d.id,"Deadline: "+d.nama,"Tinggal "+Math.ceil(h)+" jam")});
+ S.op.forEach(function(o){if(!o.tutup)return;var h=(new Date(o.tutup+"T23:59")-n)/36e5;
+  if(h>0&&h<=24)ping("o1"+o.id,o.nama+" tutup besok atau hari ini","Berkas "+oks(o)+"/"+o.docs.length+" siap");
+  else if(h>24&&h<=168)ping("o7"+o.id,o.nama+" tutup kurang dari 7 hari","Berkas "+oks(o)+"/"+o.docs.length+" siap")})}
+
+/* ---------- router dan event ---------- */
+var V={"hari-ini":vHari,jadwal:vJadwal,deadline:vDeadline,peluang:vPeluang,cocok:vCocok};
+function render(){var h=location.hash.slice(1);if(!V[h])h="hari-ini";
+ $("#hd").innerHTML=h=="hari-ini"?'<span>'+HARI[new Date().getDay()]+'</span>, '+new Date().toLocaleDateString("id-ID",{day:"numeric",month:"short"}):({jadwal:"Jadwal kuliah",deadline:"Deadline tugas",peluang:"Peluang 2027",cocok:"Cocokkan beasiswa"})[h];
+ document.querySelectorAll("#nav a").forEach(function(a){if(a.getAttribute("href")=="#"+h)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+ $("#main").innerHTML=V[h]()}
+function find(a,id){return a.filter(function(x){return x.id==id})[0]}
+document.addEventListener("click",function(e){var b=e.target.closest("[data-act]");if(!b)return;var a=b.dataset.act,id=b.dataset.id;
+ if(a=="notif"){try{Notification.requestPermission().then(function(p){if(p=="granted")subscribePush();render()})}catch(x){toast("Browser ini menolak permintaan izin")};return}
+ if(a=="logout"){if(sb)sb.auth.signOut();return}
+ if(a=="addcat"){var ci=catItems().filter(function(x){return x.id==id})[0];if(ci){S.op.push(fromCat(ci));save();render()}return}
+ if(a=="del-kelas")S.kelas=S.kelas.filter(function(x){return x.id!=id});
+ else if(a=="del-dl")S.dl=S.dl.filter(function(x){return x.id!=id});
+ else if(a=="del-op"){if(!confirmDel())return;S.op=S.op.filter(function(x){return x.id!=id})}
+ else if(a=="del-doc")find(S.op,id).docs.splice(+b.dataset.j,1);
+ else return;
+ save();render()});
+function confirmDel(){return true}
+document.addEventListener("change",function(e){var b=e.target,a=b.dataset.act;if(!a)return;
+ if(a=="done")find(S.dl,b.dataset.id).done=b.checked;
+ else if(a=="doc")find(S.op,b.dataset.id).docs[+b.dataset.j].ok=b.checked?1:0;
+ save();render()});
+document.addEventListener("submit",function(e){var f=e.target,t=f.dataset.form;if(!t)return;e.preventDefault();var v={};new FormData(f).forEach(function(x,k){v[k]=x});
+ if(t=="login"){if(sb)sb.auth.signInWithOtp({email:v.email,options:{emailRedirectTo:location.origin+location.pathname}}).then(function(r){toast(r.error?"Gagal kirim link: "+r.error.message:"Link masuk dikirim ke email lu. Buka dari perangkat ini.")});return}
+ if(t=="kelas")S.kelas.push({id:uid(),hari:+v.hari,jam:v.jam,nama:v.nama.trim(),ruang:(v.ruang||"").trim()});
+ if(t=="dl")S.dl.push({id:uid(),nama:v.nama.trim(),tgl:v.tgl,jam:v.jam||"23:59",done:false});
+ if(t=="op")S.op.push({id:uid(),nama:v.nama.trim(),jenis:v.jenis,buka:v.buka,tutup:v.tutup,link:v.link,docs:DOKS[v.jenis].map(function(n){return{n:n,ok:0}})});
+ if(t=="cocok"){S.profil={kampus:v.kampus.trim(),prodi:(v.prodi||"").trim(),status:v.status,sem:+v.sem||0,ipk:parseFloat(String(v.ipk).replace(",","."))||0};ASK=""}
+ if(t=="doc")find(S.op,f.dataset.id).docs.push({n:v.n.trim(),ok:0});
+ save();render();tick()});
+window.addEventListener("hashchange",render);
+load();mergeCat();render();tick();setInterval(tick,30000);initDb();if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});document.addEventListener("vbilitychange",function(){if(!document.hidden){tick();pullDb()}});
+</script>
+</body>
+</html>
