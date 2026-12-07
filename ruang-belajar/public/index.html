@@ -113,7 +113,7 @@ input,select{box-sizing:border-box}
 <div id="toast" class="card" role="status"></div>
 
 <script>
-var HARI=["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"],KEY="ruang-belajar-v3",S,tmr,CAT=null,sb=null,UID=null,saveT;
+var HARI=["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"],KEY="ruang-belajar-v3",S,tmr,CAT=null,sb=null,UID=null,saveT,LOGIN_EMAIL="";
 var SUPA_URL="https://woyatclvkwvdtfaxurew.supabase.co",SUPA_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndveWF0Y2x2a3d2ZHRmYXh1cmV3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1ODM5NzcsImV4cCI6MjExMjE1OTk3N30.yTs5SGg0JDq9p-pEmdsV24WhC-L7HJo4exhUe6FAGzY",VAPID_PUBLIC="BEBW7kO28PR25R7xo4ErYR9ErW4kACjwHzDnKM738Dt8BmlVrF4EzoLYrdo6V689PBJzzwH8jsdDouWoj8UAW9U",PUSHON=false;
 var CAT0=[
  {
@@ -264,6 +264,7 @@ function loadCat(){sb.from("catalog").select("id,kind,data,updated_at").then(fun
  if(ka.length)CAMPUS=ka.map(function(x){return x.data});softRender()})}
 function authUi(){var e=$("#auth");if(!e)return;if(!sb){e.innerHTML="";return}
  e.innerHTML=UID?'<button class="btn" data-act="logout">Keluar</button>':'<details class="fold"><summary class="btn">Masuk</summary><form class="card add" data-form="login" style="margin:8px 0"><label class="l">Masuk biar data nyambung di HP dan laptop<input name="email" type="email" required placeholder="email@kampus.ac.id"></label><button class="btn" style="align-self:end">Kirim link masuk</button></form></details>'}
+function otpUi(){var e=$("#auth");if(e)e.innerHTML='<form class="card add" data-form="otp" style="margin:8px 0"><label class="l">Kode dari email lu (angka)<input name="code" inputmode="numeric" autocomplete="one-time-code" required placeholder="123456"></label><button class="btn" style="align-self:end">Masuk</button></form>'}
 function initDb(){if(!cfg()||!window.supabase){setSync("Tersimpan di browser ini saja");return}
  sb=window.supabase.createClient(SUPA_URL,SUPA_KEY);loadCat();authUi();
  sb.auth.onAuthStateChange(function(ev,ses){UID=ses&&ses.user?ses.user.id:null;authUi();if(UID){pullDb();if("Notification" in window&&Notification.permission=="granted")subscribePush()}else setSync("Belum masuk, data hanya di browser ini")})}
@@ -399,7 +400,8 @@ document.addEventListener("change",function(e){var b=e.target,a=b.dataset.act;if
  else if(a=="doc")find(S.op,b.dataset.id).docs[+b.dataset.j].ok=b.checked?1:0;
  save();render()});
 document.addEventListener("submit",function(e){var f=e.target,t=f.dataset.form;if(!t)return;e.preventDefault();var v={};new FormData(f).forEach(function(x,k){v[k]=x});
- if(t=="login"){if(sb)sb.auth.signInWithOtp({email:v.email,options:{emailRedirectTo:location.origin+location.pathname}}).then(function(r){toast(r.error?(/authorized/i.test(r.error.message)?"Email ini belum bisa dikirimi link. Pemilik web perlu mengaktifkan pengiriman email umum.":/rate limit/i.test(r.error.message)?"Terlalu banyak permintaan. Tunggu beberapa menit lalu coba lagi.":"Gagal kirim link: "+r.error.message):"Link masuk dikirim ke email lu. Buka dari perangkat ini.")});return}
+ if(t=="login"){if(sb)sb.auth.signInWithOtp({email:v.email,options:{emailRedirectTo:location.origin+location.pathname}}).then(function(r){toast(r.error?(/authorized/i.test(r.error.message)?"Email ini belum bisa dikirimi link. Pemilik web perlu mengaktifkan pengiriman email umum.":/rate limit/i.test(r.error.message)?"Terlalu banyak permintaan. Tunggu beberapa menit lalu coba lagi.":"Gagal kirim link: "+r.error.message):"Kode masuk dikirim ke email lu. Ketik kodenya di sini.");if(!r.error){LOGIN_EMAIL=v.email;otpUi()}});return}
+ if(t=="otp"){if(sb)sb.auth.verifyOtp({email:LOGIN_EMAIL,token:String(v.code).replace(/\s/g,""),type:"email"}).then(function(r){toast(r.error?"Kode salah atau kadaluarsa. Minta kode baru.":"Berhasil masuk")});return}
  if(t=="kelas")S.kelas.push({id:uid(),hari:+v.hari,jam:v.jam,nama:v.nama.trim(),ruang:(v.ruang||"").trim()});
  if(t=="dl")S.dl.push({id:uid(),nama:v.nama.trim(),tgl:v.tgl,jam:v.jam||"23:59",done:false});
  if(t=="op")S.op.push({id:uid(),nama:v.nama.trim(),jenis:v.jenis,buka:v.buka,tutup:v.tutup,link:v.link,docs:DOKS[v.jenis].map(function(n){return{n:n,ok:0}})});
