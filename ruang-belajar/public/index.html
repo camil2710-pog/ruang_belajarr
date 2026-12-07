@@ -93,6 +93,12 @@ h1{font-size:clamp(34px,8vw,56px)}
 .banner{background:#fff;padding:10px 14px;font-size:14px}
 .docs input[type=checkbox]{width:22px;height:22px}
 .jd{margin:8px 0;font-size:14px;font-weight:700}
+label.l{grid-template-columns:minmax(0,1fr)}
+form.add{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+input,select{box-sizing:border-box}
+#auth:has(form){flex-basis:auto}
+#auth:has(details[open]){flex-basis:100%}
+#auth .fold>summary{margin:0}
 </style>
 </head>
 <body>
@@ -257,7 +263,7 @@ function loadCat(){sb.from("catalog").select("id,kind,data,updated_at").then(fun
  if(it.length){var mx=r.data.reduce(function(a,x){return x.updated_at>a?x.updated_at:a},"");CAT={updated:new Date(mx).toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"}),items:it.map(function(x){return x.data})};mergeCat()}
  if(ka.length)CAMPUS=ka.map(function(x){return x.data});softRender()})}
 function authUi(){var e=$("#auth");if(!e)return;if(!sb){e.innerHTML="";return}
- e.innerHTML=UID?'<button class="btn" data-act="logout">Keluar</button>':'<form class="card add" data-form="login" style="margin:8px 0"><label class="l">Masuk biar data nyambung di HP dan laptop<input name="email" type="email" required placeholder="email@kampus.ac.id"></label><button class="btn" style="align-self:end">Kirim link masuk</button></form>'}
+ e.innerHTML=UID?'<button class="btn" data-act="logout">Keluar</button>':'<details class="fold"><summary class="btn">Masuk</summary><form class="card add" data-form="login" style="margin:8px 0"><label class="l">Masuk biar data nyambung di HP dan laptop<input name="email" type="email" required placeholder="email@kampus.ac.id"></label><button class="btn" style="align-self:end">Kirim link masuk</button></form></details>'}
 function initDb(){if(!cfg()||!window.supabase){setSync("Tersimpan di browser ini saja");return}
  sb=window.supabase.createClient(SUPA_URL,SUPA_KEY);loadCat();authUi();
  sb.auth.onAuthStateChange(function(ev,ses){UID=ses&&ses.user?ses.user.id:null;authUi();if(UID){pullDb();if("Notification" in window&&Notification.permission=="granted")subscribePush()}else setSync("Belum masuk, data hanya di browser ini")})}
